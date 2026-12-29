@@ -1,0 +1,41 @@
+[workspace]
+name = "pi-pla"
+description = "Pentomino solutions on a colour e-ink display"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = "3.13.*"
+pillow = ">=11"
+
+[tasks]
+preview = { cmd = "python -m pipla preview", description = "Write preview.html, a simulated display for the browser" }
+render = { cmd = "python -m pipla render", description = "Write one solution to solution.png" }
+solve = { cmd = "python -m pipla solve", description = "Regenerate the solution files (takes about a minute)" }
+
+[feature.test.dependencies]
+pytest = "*"
+
+[feature.test.tasks]
+test = "python -m pytest -q"
+
+# Everything that needs the actual hardware. linux-64 is included so that the
+# display code can be tested against the real driver without a Pi.
+[feature.pi]
+platforms = ["linux-64", "linux-aarch64"]
+
+[feature.pi.dependencies]
+numpy = "*"
+spidev = "*"  # only source on PyPI, so take the conda-forge build
+smbus2 = "*"
+
+[feature.pi.pypi-dependencies]
+inky = ">=2.8,<3"
+
+[feature.pi.tasks]
+show = { cmd = "python -m pipla show", description = "Run the slideshow on the Inky display" }
+
+[environments]
+default = ["test"]
+pi = { features = ["pi"] }
+test-pi = { features = ["pi", "test"] }
