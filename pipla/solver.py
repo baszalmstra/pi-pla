@@ -35,20 +35,26 @@ def symmetries(grid: list[str]) -> Iterator[list[str]]:
         grid = ["".join(row) for row in zip(*grid[::-1])]
 
 
-def n_is_in_place(covered: list[tuple[int, int]], height: int, width: int) -> bool:
-    """Is this the one orientation of the board in which we want to see the N?
+def off_centre(cells: list[tuple[int, int]], height: int, width: int) -> tuple[int, int]:
+    """How far a piece's centre of mass is below and right of the board's centre.
 
-    Rotating or reflecting a solution gives another solution. To keep exactly
-    one of each group, the N always goes in the top left quarter, judged by its
-    centre of mass because it can stick out over the middle. That point is a
-    fifth of a cell off the grid, so it is never exactly on the middle line. A
-    square board can also be flipped over its diagonal, so there the N must lie
-    on its side as well.
+    Measured in tenths of a cell, to stay with whole numbers.
     """
-    rows, columns = zip(*covered)
-    in_quarter = 2 * sum(rows) < 5 * (height - 1) and 2 * sum(columns) < 5 * (width - 1)
-    on_its_side = max(columns) - min(columns) > max(rows) - min(rows)
-    return in_quarter and (on_its_side or height != width)
+    rows, columns = zip(*cells)
+    return 2 * sum(rows) - 5 * (height - 1), 2 * sum(columns) - 5 * (width - 1)
+
+
+def u_is_in_place(cells: list[tuple[int, int]], height: int, width: int) -> bool:
+    """Is the U in the top left quarter, or at most halfway over the edge of it?
+
+    Rotating or reflecting a solution gives another solution. Fixing where the
+    U goes keeps one of each group. A square board can also be flipped over its
+    diagonal, so there the U must be wider than it is tall as well.
+    """
+    down, right = off_centre(cells, height, width)
+    rows, columns = zip(*cells)
+    wide = max(columns) - min(columns) > max(rows) - min(rows)
+    return down <= 0 and right <= 0 and (wide or height != width)
 
 
 def solve(board: list[str]) -> list[str]:
@@ -73,7 +79,7 @@ def solve(board: list[str]) -> list[str]:
             for r0 in range(len(board)):
                 for c0 in range(width):
                     covered = [(r0 + r, c0 + c) for r, c in offsets]
-                    if piece == "N" and not n_is_in_place(covered, len(board), width):
+                    if piece == "U" and not u_is_in_place(covered, len(board), width):
                         continue
                     if all(cell in bit for cell in covered):
                         mask = sum(bit[cell] for cell in covered)
@@ -105,7 +111,8 @@ def solve(board: list[str]) -> list[str]:
 
     def search(filled: int, left: str) -> None:
         if not left:
-            found.append(as_text())
+            if not is_mirrored():
+                found.append(as_text())
             return
         lowest = (~filled & (filled + 1)).bit_length() - 1
         for piece in left:
@@ -115,6 +122,17 @@ def solve(board: list[str]) -> list[str]:
                 chosen.append((piece, mask))
                 search(filled | mask, left.replace(piece, ""))
                 chosen.pop()
+
+    def is_mirrored() -> bool:
+        """With the U exactly on a middle line, is this the reflection to skip?
+
+        The N decides then: its centre of mass is never on a middle line.
+        """
+        masks = dict(chosen)
+        u, n = (
+            off_centre([cell for cell, b in bit.items() if masks[piece] & b], len(board), width) for piece in "UN"
+        )
+        return any(u_offset == 0 and n_offset > 0 for u_offset, n_offset in zip(u, n))
 
     def as_text() -> str:
         rows = [["."] * width for _ in board]
