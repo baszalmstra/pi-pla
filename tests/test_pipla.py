@@ -35,6 +35,14 @@ def test_stored_solutions_are_complete_and_valid(board):
         seen.add(solution.rows)
 
 
+@pytest.mark.parametrize("board", BOARDS)
+def test_n_is_in_the_top_left_quarter(board):
+    for solution in load(board):
+        cells = cells_of(solution.rows, "N")
+        assert sum(r for r, _ in cells) / 5 < (len(solution.rows) - 1) / 2
+        assert sum(c for _, c in cells) / 5 < (len(solution.rows[0]) - 1) / 2
+
+
 def test_solver():
     assert solve(BOARDS["3x20"]) == ["".join(s.rows) for s in load("3x20")]
 

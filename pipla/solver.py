@@ -35,6 +35,22 @@ def symmetries(grid: list[str]) -> Iterator[list[str]]:
         grid = ["".join(row) for row in zip(*grid[::-1])]
 
 
+def n_is_in_place(covered: list[tuple[int, int]], height: int, width: int) -> bool:
+    """Is this the one orientation of the board in which we want to see the N?
+
+    Rotating or reflecting a solution gives another solution. To keep exactly
+    one of each group, the N always goes in the top left quarter, judged by its
+    centre of mass because it can stick out over the middle. That point is a
+    fifth of a cell off the grid, so it is never exactly on the middle line. A
+    square board can also be flipped over its diagonal, so there the N must lie
+    on its side as well.
+    """
+    rows, columns = zip(*covered)
+    in_quarter = 2 * sum(rows) < 5 * (height - 1) and 2 * sum(columns) < 5 * (width - 1)
+    on_its_side = max(columns) - min(columns) > max(rows) - min(rows)
+    return in_quarter and (on_its_side or height != width)
+
+
 def solve(board: list[str]) -> list[str]:
     """Return all solutions, leaving out rotations and reflections.
 
@@ -57,9 +73,7 @@ def solve(board: list[str]) -> list[str]:
             for r0 in range(len(board)):
                 for c0 in range(width):
                     covered = [(r0 + r, c0 + c) for r, c in offsets]
-                    # Every solution has a rotation or reflection with the X in
-                    # the top left quarter, so the others need not be searched.
-                    if piece == "X" and (2 * (r0 + 1) >= len(board) or 2 * (c0 + 1) >= width):
+                    if piece == "N" and not n_is_in_place(covered, len(board), width):
                         continue
                     if all(cell in bit for cell in covered):
                         mask = sum(bit[cell] for cell in covered)
@@ -86,12 +100,12 @@ def solve(board: list[str]) -> list[str]:
             empty &= ~region
         return False
 
-    found: set[str] = set()
+    found: list[str] = []
     chosen: list[tuple[str, int]] = []
 
     def search(filled: int, left: str) -> None:
         if not left:
-            found.add(canonical())
+            found.append(as_text())
             return
         lowest = (~filled & (filled + 1)).bit_length() - 1
         for piece in left:
@@ -102,14 +116,13 @@ def solve(board: list[str]) -> list[str]:
                 search(filled | mask, left.replace(piece, ""))
                 chosen.pop()
 
-    def canonical() -> str:
+    def as_text() -> str:
         rows = [["."] * width for _ in board]
         for piece, mask in chosen:
             for cell, b in bit.items():
                 if mask & b:
                     rows[cell[0]][cell[1]] = piece
-        grid = ["".join(row) for row in rows]
-        return min("".join(s) for s in symmetries(grid) if len(s[0]) == width)
+        return "".join("".join(row) for row in rows)
 
     search(0, "".join(PIECES))
     return sorted(found)

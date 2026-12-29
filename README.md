@@ -49,7 +49,7 @@ The panel cannot react during a refresh. Buttons pressed in the meantime are han
 
 ## How it works
 
-- `pipla/solver.py` finds all solutions. They are stored in `pipla/data`, so the Pi never runs the solver. `pixi run solve` regenerates them.
+- `pipla/solver.py` finds all solutions. Rotations and reflections are left out by always putting the N piece in the top left quarter. They are stored in `pipla/data`, so the Pi never runs the solver. `pixi run solve` regenerates them.
 - `pipla/render.py` draws a solution with only the inks the panel has, and gives touching pieces different colours.
 - `pipla/slideshow.py` decides what to show next and what the buttons do.
 - `pipla/preview.py` and `pipla/display.py` show the same images in the browser and on the Inky.
