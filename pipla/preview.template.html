@@ -15,7 +15,7 @@ h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:600}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px}
 p{margin:0}
 .frame{background:#16150f;padding:clamp(12px,3.5vw,30px);border-radius:14px;box-shadow:0 14px 0 #d3a90c}
-.frame img{display:block;width:100%;height:auto;background:#d0d1d2}
+.frame img{display:block;width:100%;height:auto;background:#dee0de}
 .refresh{animation:ink 1.6s steps(1)}
 @keyframes ink{0%{filter:invert(1)}20%{filter:none}35%{filter:grayscale(1) invert(1)}55%{filter:grayscale(1)}75%{filter:invert(1)}90%{filter:grayscale(1)}}
 nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
@@ -37,7 +37,7 @@ label{display:flex;align-items:center;gap:10px;margin-left:auto}
 <label for="interval">New one every
 <select id="interval"><option value="5">5 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="180">3 minutes</option></select></label>
 </nav>
-<p>The refresh flicker is shortened here. A real colour panel needs about 20 to 35 seconds.</p>
+<p>The colours are an estimate of real ink. The refresh flicker is shortened here. A real colour panel needs about 20 to 35 seconds.</p>
 </main>
 <script>
 {

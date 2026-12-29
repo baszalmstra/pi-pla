@@ -13,15 +13,16 @@ from PIL import Image
 from .render import INKS, draw
 from .solutions import Solution
 
-# Real ink is duller than the pure RGB values sent to the driver. These are
-# halfway between the two palettes in Pimoroni's Spectra 6 driver.
+# Real ink is much duller than the pure RGB values sent to the driver. These are
+# estimates by eye, not measurements. Blue and green come from
+# https://forums.pimoroni.com/t/27942, the rest was picked to match them.
 ON_PAPER = {
-    "black": (0, 0, 0),
-    "white": (208, 209, 210),
-    "yellow": (231, 222, 35),
-    "red": (205, 36, 37),
-    "blue": (30, 29, 174),
-    "green": (29, 173, 35),
+    "black": (32, 32, 36),
+    "white": (222, 224, 222),
+    "yellow": (222, 200, 62),
+    "red": (172, 56, 50),
+    "blue": (80, 128, 184),
+    "green": (96, 128, 80),
 }
 
 
