@@ -4,14 +4,14 @@ import base64
 import io
 import json
 import random
-from collections.abc import Iterator
 from itertools import islice
 from pathlib import Path
 
 from PIL import Image
 
 from .render import INKS, draw
-from .solutions import Solution
+from .solutions import load, shuffled
+from .solver import BOARDS
 
 # Real ink is much duller than the pure RGB values sent to the driver. These are
 # estimates by eye, not measurements. Blue and green come from
@@ -34,12 +34,14 @@ def as_printed(image: Image.Image) -> Image.Image:
     return printed
 
 
-def build(solutions: Iterator[Solution], count: int, size: tuple[int, int], rng: random.Random) -> str:
-    frames = []
-    for solution in islice(solutions, count):
-        png = io.BytesIO()
-        as_printed(draw(solution, size, rng=rng)).save(png, "PNG", optimize=True)
-        data = base64.b64encode(png.getvalue()).decode()
-        frames.append({"name": f"{solution.board}, solution {solution.number}", "png": data})
+def build(boards: list[str], count: int, size: tuple[int, int], rng: random.Random) -> str:
+    """Embed `count` solutions of every board, opening on the first of `boards`."""
+    frames: dict[str, list[dict]] = {}
+    for board in [*boards, *(b for b in BOARDS if b not in boards)]:
+        frames[board] = []
+        for solution in islice(shuffled([board], rng), min(count, len(load(board)))):
+            png = io.BytesIO()
+            as_printed(draw(solution, size, rng=rng)).save(png, "PNG", optimize=True)
+            frames[board].append({"number": solution.number, "png": base64.b64encode(png.getvalue()).decode()})
     template = Path(__file__).with_name("preview.template.html").read_text(encoding="utf-8")
-    return template.replace("/*FRAMES*/[]", json.dumps(frames))
+    return template.replace("/*FRAMES*/{}", json.dumps(frames))

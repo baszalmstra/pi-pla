@@ -30,3 +30,36 @@ def test_driver_receives_the_exact_colours(module, size):
         for x in range(0, size[0], 3):
             expected = next(n for n, rgb in INKS.items() if rgb == image.getpixel((x, y)))
             assert panel.buf[y][x] == getattr(module, expected.upper())
+
+
+def test_buttons(monkeypatch):
+    import gpiodevice
+
+    from pipla.display import Buttons
+
+    class Event:
+        def __init__(self, line_offset):
+            self.line_offset = line_offset
+
+    class Lines:
+        pending = [Event(105), Event(124)]
+
+        def wait_edge_events(self, timeout):
+            return bool(self.pending)
+
+        def read_edge_events(self):
+            events, self.pending = self.pending, []
+            return events
+
+    class Chip:
+        def line_offset_from_id(self, pin):
+            return pin + 100
+
+        def request_lines(self, consumer, config):
+            assert sorted(config) == [105, 106, 116, 124]
+            return Lines()
+
+    monkeypatch.setattr(gpiodevice, "find_chip_by_platform", Chip)
+    buttons = Buttons()
+    assert buttons.wait(1) == ["A", "D"]
+    assert buttons.wait(0) == []

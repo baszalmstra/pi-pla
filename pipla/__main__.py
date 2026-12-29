@@ -4,6 +4,7 @@ from pathlib import Path
 
 from . import preview
 from .render import draw
+from .slideshow import Slideshow
 from .solutions import regenerate, shuffled
 from .solver import BOARDS
 
@@ -25,7 +26,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="pipla", description="Pentomino solutions on a colour e-ink display")
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("preview", parents=[common, sized], help="write a web page that simulates the display")
-    p.add_argument("--count", type=int, default=60, help="number of solutions in the page")
+    p.add_argument("--count", type=int, default=30, help="number of solutions per board in the page")
     p.add_argument("--output", type=Path, default=Path("preview.html"))
     p = commands.add_parser("render", parents=[common, sized], help="write one solution as a PNG")
     p.add_argument("--output", type=Path, default=Path("solution.png"))
@@ -39,19 +40,20 @@ def main() -> None:
 
     boards = args.board or ["6x10"]
     rng = random.Random(args.seed)
-    solutions = shuffled(list(BOARDS) if "all" in boards else boards, rng)
+    if "all" in boards:
+        boards = list(BOARDS)
     if args.command == "show":
         from . import display
 
         try:
-            display.run(solutions, args.interval, rng)
+            display.run(Slideshow(boards, rng), args.interval)
         except KeyboardInterrupt:
             pass
         return
     if args.command == "preview":
-        args.output.write_text(preview.build(solutions, args.count, args.size, rng), encoding="utf-8")
+        args.output.write_text(preview.build(boards, args.count, args.size, rng), encoding="utf-8")
     else:
-        draw(next(solutions), args.size, rng=rng).save(args.output)
+        draw(next(shuffled(boards, rng)), args.size, rng=rng).save(args.output)
     print(f"Wrote {args.output}")
 
 

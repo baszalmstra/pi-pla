@@ -36,8 +36,20 @@ pixi run -e pi show --interval 60
 
 The display type is detected automatically. The interval is a minimum: a full refresh takes about [20 to 35 seconds](https://shop.pimoroni.com/en-eu/products/inky-impression) on a colour panel, so the default of 15 seconds simply means "as fast as the panel can". Waveshare advises [at least 180 seconds](https://www.waveshare.com/wiki/4inch_e-Paper_HAT+_(E)_Manual) between refreshes for its own panel of the same type.
 
+### Buttons
+
+| Button | Action |
+| --- | --- |
+| A | Next solution |
+| B | Previous solution |
+| C | Pause or continue |
+| D | Switch to the next board |
+
+The panel cannot react during a refresh. Buttons pressed in the meantime are handled right after it. Pausing itself changes nothing on screen.
+
 ## How it works
 
 - `pipla/solver.py` finds all solutions. They are stored in `pipla/data`, so the Pi never runs the solver. `pixi run solve` regenerates them.
 - `pipla/render.py` draws a solution with only the inks the panel has, and gives touching pieces different colours.
+- `pipla/slideshow.py` decides what to show next and what the buttons do.
 - `pipla/preview.py` and `pipla/display.py` show the same images in the browser and on the Inky.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pi-Pla preview</title>
-<meta name="claude:search" content="A simulated colour e-ink display that shows pentomino solutions, a new one every few seconds. You can pause, step through the solutions and change the interval. Also known as a pentomino slideshow or puzzle picture frame.">
+<meta name="claude:search" content="A simulated colour e-ink display that shows pentomino solutions, a new one every few seconds. You can pause, step through the solutions, switch between boards and change the interval. Also known as a pentomino slideshow or puzzle picture frame.">
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <style>
@@ -19,8 +19,9 @@ p{margin:0}
 .refresh{animation:ink 1.6s steps(1)}
 @keyframes ink{0%{filter:invert(1)}20%{filter:none}35%{filter:grayscale(1) invert(1)}55%{filter:grayscale(1)}75%{filter:invert(1)}90%{filter:grayscale(1)}}
 nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-button,select{height:46px;padding:0 18px;border:2px solid #16150f;border-radius:10px;background:none;color:inherit;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer}
-#pause{background:#16150f;color:#fff;min-width:104px}
+button,select{height:46px;padding:0 14px;border:2px solid #16150f;border-radius:10px;background:none;color:inherit;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer}
+button b{display:inline-block;margin-right:9px;padding:0 7px;border-radius:5px;background:#16150f;color:#fff;font-weight:600}
+#pause{min-width:122px}
 :focus-visible{outline:3px solid #1e1dae;outline-offset:3px}
 label{display:flex;align-items:center;gap:10px;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.refresh{animation:none}}
@@ -31,33 +32,38 @@ label{display:flex;align-items:center;gap:10px;margin-left:auto}
 <header><h1>Pi-Pla</h1><p id="name"></p></header>
 <div class="frame"><img id="screen" alt=""></div>
 <nav>
-<button id="back">Previous</button>
-<button id="pause">Pause</button>
-<button id="next">Next</button>
+<button id="next"><b>A</b>Next</button>
+<button id="back"><b>B</b>Previous</button>
+<button id="pause"><b>C</b><span>Pause</span></button>
+<button id="board"><b>D</b>Board</button>
 <label for="interval">New one every
 <select id="interval"><option value="5">5 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="180">3 minutes</option></select></label>
 </nav>
-<p>The colours are an estimate of real ink. The refresh flicker is shortened here. A real colour panel needs about 20 to 35 seconds.</p>
+<p>A to D are the buttons on the back of the display. The colours are an estimate of real ink. The refresh flicker is shortened here. A real colour panel needs about 20 to 35 seconds.</p>
 </main>
 <script>
 {
-  const frames = /*FRAMES*/[];
+  const boards = Object.entries(/*FRAMES*/{}).map(([name, frames]) => ({ name, frames, index: 0 }));
   const $ = id => document.getElementById(id);
   const screen = $('screen');
-  let index = 0, paused = false, timer;
+  let board = 0, paused = false, timer;
 
   function schedule() {
     clearTimeout(timer);
     if (!paused) timer = setTimeout(() => step(1), $('interval').value * 1000);
   }
   function show() {
-    const { name, png } = frames[index];
-    screen.src = 'data:image/png;base64,' + png;
-    screen.alt = 'Pentomino puzzle, ' + name;
-    $('name').textContent = name;
+    const { name, frames, index } = boards[board];
+    screen.src = 'data:image/png;base64,' + frames[index].png;
+    $('name').textContent = `${name}, solution ${frames[index].number}`;
+    screen.alt = 'Pentomino puzzle, ' + $('name').textContent;
   }
   function step(by) {
-    index = (index + by + frames.length) % frames.length;
+    const b = boards[board];
+    b.index = (b.index + by + b.frames.length) % b.frames.length;
+    refresh();
+  }
+  function refresh() {
     show();
     screen.classList.remove('refresh');
     void screen.offsetWidth; // restart the animation
@@ -66,10 +72,14 @@ label{display:flex;align-items:center;gap:10px;margin-left:auto}
   }
   $('back').onclick = () => step(-1);
   $('next').onclick = () => step(1);
+  $('board').onclick = () => {
+    board = (board + 1) % boards.length;
+    refresh();
+  };
   $('interval').onchange = schedule;
   $('pause').onclick = () => {
     paused = !paused;
-    $('pause').textContent = paused ? 'Play' : 'Pause';
+    $('pause').lastChild.textContent = paused ? 'Play' : 'Pause';
     schedule();
   };
   show();
