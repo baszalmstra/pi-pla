@@ -13,7 +13,7 @@ import inky.inky_e640
 import inky.inky_ssd2683
 import inky.inky_uc8159
 
-from pipla.display import fill_colours, inks_of, to_panel
+from pipla.display import fill_colours, inks_of, set_speed, to_panel
 from pipla.render import INKS, draw
 from pipla.solutions import load
 
@@ -33,6 +33,27 @@ def test_driver_receives_the_exact_colours(module, size):
         for x in range(0, size[0], 3):
             expected = next(n for n, rgb in INKS.items() if rgb == image.getpixel((x, y)))
             assert panel.buf[y][x] == getattr(module, expected.upper())
+
+
+@pytest.mark.parametrize("speed", ["normal", "medium", "fast"])
+def test_speed_reaches_the_panel(monkeypatch, speed):
+    module = inky.inky_e640
+    panel = module.Inky(resolution=(600, 400))
+    sent = {}
+    panel._gpio_setup = True
+    panel._gpio = type("Gpio", (), {"set_value": lambda *_: None})()
+    monkeypatch.setattr(panel, "_busy_wait", lambda timeout: None)
+    monkeypatch.setattr(panel, "_send_command", lambda command, data=None: sent.update({command: data}))
+    set_speed(panel, speed)
+    panel.show()
+    assert sent[module.EL640_PLL] == [getattr(module.Inky, speed.upper())]
+
+
+def test_speed_on_a_panel_without_it():
+    panel = inky.inky_uc8159.Inky(resolution=(640, 400))
+    set_speed(panel, "normal")
+    with pytest.raises(RuntimeError):
+        set_speed(panel, "fast")
 
 
 def test_buttons(monkeypatch):

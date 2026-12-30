@@ -34,7 +34,19 @@ Then, in a checkout of this repository:
 pixi run -e pi show --interval 60
 ```
 
-The display type is detected automatically. The interval is a minimum: a full refresh takes about [20 to 35 seconds](https://shop.pimoroni.com/en-eu/products/inky-impression) on a colour panel, so the default of 15 seconds simply means "as fast as the panel can". Waveshare advises [at least 180 seconds](https://www.waveshare.com/wiki/4inch_e-Paper_HAT+_(E)_Manual) between refreshes for its own panel of the same type.
+The display type is detected automatically. The interval is a minimum: with an interval shorter than the refresh, the panel simply goes as fast as it can. Waveshare advises [at least 180 seconds](https://www.waveshare.com/wiki/4inch_e-Paper_HAT+_(E)_Manual) between refreshes for its own panel of the same type.
+
+### Refresh speed
+
+`--speed medium` and `--speed fast` shorten the refresh. Pimoroni [measured](https://github.com/pimoroni/inky/releases) these times on the 4.0" Spectra panel, plus about a second to send the image:
+
+| Speed | Refresh |
+| --- | --- |
+| `normal` (default) | 19.4 s |
+| `medium` | 15.0 s |
+| `fast` | 9.9 s |
+
+The setting is experimental. Colours get weaker, mostly blue and green, and Pimoroni does not know what it does to ghosting and the lifespan of the panel in the long run.
 
 ### Buttons
 

@@ -39,6 +39,15 @@ def to_panel(image: Image.Image, inks: dict[str, int]) -> Image.Image:
     return image.quantize(palette=reference, dither=Image.Dither.NONE)
 
 
+def set_speed(inky, speed: str) -> None:
+    """Choose the refresh speed: normal, medium or fast."""
+    if speed == "normal":
+        return
+    if not hasattr(inky, speed.upper()):
+        raise RuntimeError(f"This display has no {speed} refresh")
+    inky.speed = getattr(inky, speed.upper())
+
+
 class Buttons:
     """The four buttons on the back of an Inky Impression."""
 
@@ -69,13 +78,14 @@ class Buttons:
         return pressed
 
 
-def run(slideshow: Slideshow, interval: float) -> None:
+def run(slideshow: Slideshow, interval: float, speed: str = "normal") -> None:
     from inky.auto import auto
 
     inky = auto()
+    set_speed(inky, speed)
     inks = inks_of(inky)
     colours = fill_colours(inks)
-    print(f"Found a {inky.width}x{inky.height} display with {', '.join(inks)}", flush=True)
+    print(f"Found a {inky.width}x{inky.height} display with {', '.join(inks)}, refresh speed {speed}", flush=True)
     buttons = Buttons()
 
     def show(slide: Slide) -> None:
