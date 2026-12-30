@@ -32,6 +32,12 @@ def main() -> None:
     p.add_argument("--output", type=Path, default=Path("solution.png"))
     p = commands.add_parser("show", parents=[common], help="run the slideshow on the Inky display")
     p.add_argument("--interval", type=float, default=15, help="seconds from one solution to the next, if the panel can keep up")
+    p.add_argument(
+        "--speed",
+        choices=["normal", "medium", "fast"],
+        default="normal",
+        help="refresh speed; medium and fast are experimental and change the colours (default: normal)",
+    )
     commands.add_parser("solve", help="regenerate the solution files")
     args = parser.parse_args()
 
@@ -46,7 +52,7 @@ def main() -> None:
         from . import display
 
         try:
-            display.run(Slideshow(boards, rng), args.interval)
+            display.run(Slideshow(boards, rng), args.interval, args.speed)
         except KeyboardInterrupt:
             pass
         return
