@@ -1,10 +1,13 @@
 """Feed images to the real Inky drivers, up to the point where they need a Pi."""
 
 import random
+from importlib.util import find_spec
 
 import pytest
 
-pytest.importorskip("inky", reason="run with `pixi run -e test-pi test`")
+# Not importorskip: that would also hide an installed but broken driver.
+if find_spec("inky") is None:
+    pytest.skip("run with `pixi run -e test-pi test`", allow_module_level=True)
 
 import inky.inky_e640
 import inky.inky_ssd2683
